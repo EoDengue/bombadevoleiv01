@@ -5050,5 +5050,72 @@
     })();
   </script>
   <div id="bvToast" class="toast-notification" role="status" aria-live="polite"></div>
+<div id="googleLoginBtn"></div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+  const GOOGLE_CLIENT_ID = "918986712450-u34l3pc8v4kub63pr2njlfnvn3ttl6bt.apps.googleusercontent.com";
+
+  function decodeJwtPayload(token) {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(base64));
+  }
+
+  function getSaveSnapshot() {
+    return {
+      bv_coins: localStorage.getItem("bv_coins"),
+      bv_owned_v2: localStorage.getItem("bv_owned_v2"),
+      bv_equipped_v2: localStorage.getItem("bv_equipped_v2")
+    };
+  }
+
+  function applySaveSnapshot(data) {
+    if (!data) return;
+    if (data.bv_coins !== null && data.bv_coins !== undefined) {
+      localStorage.setItem("bv_coins", data.bv_coins);
+    }
+    if (data.bv_owned_v2 !== null && data.bv_owned_v2 !== undefined) {
+      localStorage.setItem("bv_owned_v2", data.bv_owned_v2);
+    }
+    if (data.bv_equipped_v2 !== null && data.bv_equipped_v2 !== undefined) {
+      localStorage.setItem("bv_equipped_v2", data.bv_equipped_v2);
+    }
+  }
+
+  function handleGoogleCredentialResponse(response) {
+    const user = decodeJwtPayload(response.credential);
+    const cloudKey = "bv_cloud_save_" + user.sub;
+    const saved = localStorage.getItem(cloudKey);
+
+    if (saved) {
+      applySaveSnapshot(JSON.parse(saved));
+    } else {
+      localStorage.setItem(cloudKey, JSON.stringify(getSaveSnapshot()));
+    }
+
+    localStorage.setItem("bv_google_user", JSON.stringify({
+      name: user.name,
+      email: user.email,
+      sub: user.sub
+    }));
+
+    location.reload();
+  }
+
+  window.addEventListener("load", function () {
+    if (!window.google || !google.accounts || !google.accounts.id) return;
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredentialResponse
+    });
+    const container = document.getElementById("googleLoginBtn");
+    if (container) {
+      google.accounts.id.renderButton(container, {
+        theme: "outline",
+        size: "medium"
+      });
+    }
+  });
+</script>
 </body>
 </html>
