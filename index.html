@@ -4715,6 +4715,63 @@
         }
         requestAnimationFrame(frame);
       }
+      function exportarSaveBV() {
+        try {
+          var payload = {
+            bv_coins: localStorage.getItem('bv_coins'),
+            bv_owned_v2: localStorage.getItem('bv_owned_v2'),
+            bv_equipped_v2: localStorage.getItem('bv_equipped_v2')
+          };
+          var codigo = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codigo).catch(function () {});
+          }
+          prompt('Código de save (copie para guardar ou passar para outro aparelho):', codigo);
+          if (typeof showToast === 'function') showToast('Save exportado!');
+        } catch (e) {
+          if (typeof showToast === 'function') showToast('Erro ao exportar save.');
+        }
+      }
+
+      function importarSaveBV() {
+        var codigo = prompt('Cole aqui o código de save:');
+        if (!codigo) return;
+        try {
+          var jsonStr = decodeURIComponent(escape(atob(codigo.trim())));
+          var data = JSON.parse(jsonStr);
+          if (data.bv_coins !== null && data.bv_coins !== undefined) {
+            localStorage.setItem('bv_coins', String(data.bv_coins));
+          }
+          if (data.bv_owned_v2 !== null && data.bv_owned_v2 !== undefined) {
+            localStorage.setItem('bv_owned_v2', typeof data.bv_owned_v2 === 'string' ? data.bv_owned_v2 : JSON.stringify(data.bv_owned_v2));
+          }
+          if (data.bv_equipped_v2 !== null && data.bv_equipped_v2 !== undefined) {
+            localStorage.setItem('bv_equipped_v2', typeof data.bv_equipped_v2 === 'string' ? data.bv_equipped_v2 : JSON.stringify(data.bv_equipped_v2));
+          }
+          if (typeof showToast === 'function') showToast('Save carregado!');
+          location.reload();
+        } catch (e) {
+          if (typeof showToast === 'function') showToast('Código de save inválido.');
+        }
+      }
+
+      var btnExportSaveEl = document.getElementById('btnExportSave');
+      if (btnExportSaveEl) {
+        btnExportSaveEl.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          unlock();
+          exportarSaveBV();
+        });
+      }
+
+      var btnImportSaveEl = document.getElementById('btnImportSave');
+      if (btnImportSaveEl) {
+        btnImportSaveEl.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          unlock();
+          importarSaveBV();
+        });
+      }
 
       function show(id) {
         ['scrHome', 'scrShop', 'scrCustomize', 'scrStyle', 'scrMode', 'scrMap', 'scrDiff', 'scrOver'].forEach(function (s) {
